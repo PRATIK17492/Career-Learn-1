@@ -1,0 +1,851 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, user-scalable=yes">
+    <title>Career Learn - Complete Career Platform</title>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/html2canvas/1.4.1/html2canvas.min.js"></script>
+    <script src="https://cdnjs.cloudflare.com/ajax/libs/jspdf/2.5.1/jspdf.umd.min.js"></script>
+    <style>
+        * { margin: 0; padding: 0; box-sizing: border-box; }
+        body { font-family: 'Inter', sans-serif; background: linear-gradient(135deg, #667eea 0%, #764ba2 100%); min-height: 100vh; }
+        .main-container { max-width: 1400px; margin: 0 auto; background: #f5f7fa; min-height: 100vh; }
+        .header { background: white; padding: 15px 25px; display: flex; justify-content: space-between; align-items: center; flex-wrap: wrap; gap: 15px; box-shadow: 0 2px 10px rgba(0,0,0,0.05); }
+        .logo-area { display: flex; align-items: center; gap: 12px; }
+        .logo-icon { width: 45px; height: 45px; background: linear-gradient(135deg, #667eea, #764ba2); border-radius: 12px; display: flex; align-items: center; justify-content: center; }
+        .logo-icon i { font-size: 24px; color: white; }
+        .logo-text { font-size: 22px; font-weight: 700; background: linear-gradient(135deg, #667eea, #764ba2); -webkit-background-clip: text; background-clip: text; color: transparent; }
+        .user-info { text-align: right; }
+        .user-name { font-weight: 700; color: #2d3748; }
+        .user-id { font-size: 11px; color: #718096; }
+        .header-actions { display: flex; align-items: center; gap: 15px; }
+        .settings-btn, .logout-btn { background: none; border: none; font-size: 20px; cursor: pointer; color: #4a5568; }
+        .logout-btn { background: #ef4444; color: white; padding: 8px 20px; border-radius: 50px; font-size: 14px; font-weight: 600; }
+        .nav-tabs { display: flex; overflow-x: auto; gap: 8px; padding: 15px 25px; background: white; border-bottom: 1px solid #e2e8f0; flex-wrap: wrap; }
+        .nav-tab { padding: 10px 24px; background: #f1f5f9; border-radius: 50px; cursor: pointer; font-weight: 600; color: #4a5568; transition: all 0.3s; white-space: nowrap; border: none; }
+        .nav-tab.active, .nav-tab:hover { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .content-area { padding: 25px; }
+        .category-card, .book-card, .skill-card, .video-card { background: white; border-radius: 20px; padding: 20px; cursor: pointer; transition: all 0.3s; border: 1px solid #e2e8f0; margin-bottom: 15px; }
+        .category-card:hover, .book-card:hover, .skill-card:hover, .video-card:hover { transform: translateY(-3px); box-shadow: 0 10px 25px rgba(0,0,0,0.1); border-color: #667eea; }
+        .categories-grid, .books-grid, .skills-grid, .videos-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(280px, 1fr)); gap: 20px; }
+        .search-bar { width: 100%; padding: 14px 18px; border: 2px solid #e2e8f0; border-radius: 50px; font-size: 14px; margin-bottom: 20px; }
+        .back-btn { background: none; border: none; color: #667eea; font-size: 16px; font-weight: 600; cursor: pointer; margin-bottom: 20px; display: flex; align-items: center; gap: 8px; }
+        .topic-tabs { display: flex; overflow-x: auto; gap: 10px; padding: 15px 0; margin-bottom: 20px; border-bottom: 2px solid #e2e8f0; }
+        .topic-tab { padding: 10px 24px; background: #f1f5f9; border-radius: 40px; cursor: pointer; font-weight: 600; color: #4a5568; white-space: nowrap; transition: all 0.3s; }
+        .topic-tab.active, .topic-tab:hover { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .topic-content { background: white; border-radius: 20px; padding: 25px; min-height: 400px; line-height: 1.8; color: #2d3748; }
+        .modal { display: none; position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.6); backdrop-filter: blur(5px); z-index: 2000; justify-content: center; align-items: center; }
+        .modal-content { background: white; border-radius: 28px; padding: 30px; max-width: 600px; width: 90%; max-height: 85vh; overflow-y: auto; }
+        .test-modal { position: fixed; top: 0; left: 0; width: 100%; height: 100%; background: rgba(0,0,0,0.7); backdrop-filter: blur(8px); z-index: 2000; display: flex; justify-content: center; align-items: center; }
+        .test-container { background: white; border-radius: 32px; width: 90%; max-width: 700px; max-height: 85vh; overflow-y: auto; padding: 30px; }
+        .test-header { display: flex; justify-content: space-between; align-items: center; margin-bottom: 20px; padding-bottom: 15px; border-bottom: 2px solid #e2e8f0; }
+        .test-question { background: linear-gradient(135deg, #f8fafc, #f1f5f9); border-radius: 20px; padding: 25px; margin: 20px 0; }
+        .test-option { display: flex; align-items: center; padding: 12px 18px; margin: 10px 0; background: white; border-radius: 12px; cursor: pointer; border: 2px solid #e2e8f0; transition: all 0.2s; }
+        .test-option:hover { background: #eef2ff; border-color: #667eea; }
+        .test-option.selected { background: linear-gradient(135deg, #667eea20, #764ba220); border-color: #667eea; }
+        .test-progress { background: #e2e8f0; border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden; }
+        .test-progress-fill { background: linear-gradient(135deg, #667eea, #764ba2); height: 100%; border-radius: 10px; transition: width 0.3s; }
+        .certificate { background: linear-gradient(135deg, #fff8e1, #fff3e0); border: 10px double #ffd700; border-radius: 20px; padding: 40px; text-align: center; position: relative; }
+        .recipient { font-size: 26px; color: #667eea; margin: 20px 0; font-weight: bold; }
+        .code-editor { background: #1e293b; border-radius: 16px; padding: 20px; margin: 15px 0; }
+        .code-editor textarea { width: 100%; background: #0f172a; color: #e2e8f0; border: none; padding: 15px; border-radius: 12px; font-family: monospace; font-size: 14px; }
+        .code-output { background: #0f172a; color: #e2e8f0; padding: 15px; border-radius: 12px; margin-top: 10px; font-family: monospace; max-height: 300px; overflow-y: auto; }
+        .toast { position: fixed; bottom: 30px; left: 50%; transform: translateX(-50%); background: #2d3748; color: white; padding: 12px 24px; border-radius: 50px; z-index: 1000; animation: fadeUp 0.3s; }
+        @keyframes fadeUp { from { opacity: 0; transform: translateX(-50%) translateY(20px); } to { opacity: 1; transform: translateX(-50%) translateY(0); } }
+        .cc-float { position: fixed; bottom: 25px; right: 25px; width: 55px; height: 55px; background: linear-gradient(135deg, #f093fb, #f5576c); border-radius: 50%; display: flex; align-items: center; justify-content: center; cursor: pointer; box-shadow: 0 5px 15px rgba(0,0,0,0.2); z-index: 100; font-weight: bold; font-size: 18px; color: white; }
+        .notes-editor { width: 100%; min-height: 300px; padding: 15px; border: 2px solid #e2e8f0; border-radius: 16px; font-family: monospace; font-size: 14px; resize: vertical; margin: 10px 0; }
+        .video-container { position: relative; padding-bottom: 56.25%; height: 0; overflow: hidden; border-radius: 16px; margin-bottom: 15px; }
+        .video-container iframe { position: absolute; top: 0; left: 0; width: 100%; height: 100%; border-radius: 16px; }
+        .course-tab { padding: 10px 24px; background: #f1f5f9; border-radius: 50px; cursor: pointer; font-weight: 600; border: none; margin-right: 10px; }
+        .course-tab.active { background: linear-gradient(135deg, #667eea, #764ba2); color: white; }
+        .question-card { background: #f8fafc; border-radius: 20px; padding: 25px; margin-bottom: 20px; border-left: 5px solid #667eea; }
+        .option { padding: 12px 18px; margin: 8px 0; background: white; border-radius: 12px; cursor: pointer; border: 2px solid #e2e8f0; transition: all 0.2s; }
+        .option:hover { background: #eef2ff; border-color: #667eea; }
+        .option.selected { background: linear-gradient(135deg, #667eea20, #764ba220); border-color: #667eea; }
+        .progress-bar { background: #e2e8f0; border-radius: 10px; height: 8px; margin: 20px 0; overflow: hidden; }
+        .progress-fill { background: linear-gradient(135deg, #667eea, #764ba2); height: 100%; border-radius: 10px; transition: width 0.3s; }
+        .options-grid { display: flex; gap: 15px; flex-wrap: wrap; margin-top: 20px; }
+        .option-btn { padding: 12px 24px; border-radius: 50px; border: 2px solid #e2e8f0; background: white; cursor: pointer; font-weight: 500; transition: all 0.3s; }
+        .option-btn:hover { background: #667eea; color: white; border-color: #667eea; }
+        .career-select-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); gap: 15px; margin-top: 20px; }
+        .career-select-card { background: white; border-radius: 16px; padding: 15px; text-align: center; cursor: pointer; transition: all 0.3s; border: 1px solid #e2e8f0; }
+        .career-select-card:hover { transform: translateY(-3px); border-color: #667eea; box-shadow: 0 5px 15px rgba(0,0,0,0.1); }
+        @media (max-width: 768px) { .nav-tab { padding: 8px 16px; font-size: 12px; } .videos-grid { grid-template-columns: 1fr; } }
+    </style>
+</head>
+<body>
+    <div id="app"></div>
+
+    <script>
+        // ==================== COMPLETE TRANSLATIONS ====================
+        const translations = {
+            en: {
+                appName: "Career Learn", welcome: "Welcome", logout: "Logout", settings: "Settings", careers: "Careers",
+                courses: "Courses", skills: "Skills", books: "Books", tests: "Tests", careerPath: "Career Path",
+                achievements: "Achievements", progress: "Progress", signup: "Sign Up", login: "Login", search: "Search",
+                startAssessment: "Start Assessment", back: "Back", yourResult: "Your Result", recommendedCareer: "Recommended Career",
+                yourLevel: "Your Level", keySkills: "Key Skills", customerSupport: "Customer Support", language: "Language",
+                videos: "Videos", stepByStep: "Step by Step", codeWriting: "Code Writing", skillTest: "Test",
+                runCode: "Run Code", output: "Output", startTest: "Start Test", score: "Score", passingMarks: "Passing Marks",
+                certificate: "Certificate", download: "Download", videoLessons: "Video Lessons", liveClasses: "Live Classes",
+                myNotes: "My Notes", upcomingClasses: "Upcoming Classes", classesAttended: "Classes Attended",
+                classesMissed: "Classes Missed", noClassesAttended: "No classes attended yet", noClassesMissed: "No missed classes",
+                createNote: "Create New Note", save: "Save", cancel: "Cancel", view: "View", delete: "Delete",
+                orderNow: "Order Now", placeOrder: "Place Order", address: "Delivery Address", total: "Total",
+                quantity: "Quantity", billGenerated: "Bill Generated", orderPlaced: "Order Placed Successfully",
+                noAchievements: "No achievements yet", points: "Points", level: "Level", testsTaken: "Tests Taken",
+                achievementsCount: "Achievements", careerPathStatus: "Career Path", completed: "Completed",
+                notStarted: "Not Started", overview: "Overview", roadmap: "Step by Step Roadmap", education: "Educational Requirements",
+                skillsRequired: "Skills Required", salaryRange: "Salary Range", topCompanies: "Top Companies",
+                futureScope: "Future Scope", certifications: "Certifications", resources: "Learning Resources",
+                successTips: "Success Tips", enrollNow: "Enroll Now", scheduleReminder: "Schedule Reminder",
+                question: "Question", of: "of", previous: "Previous", next: "Next", submitTest: "Submit Test",
+                yourScore: "Your Score", passed: "Passed", failed: "Failed", result: "Result", orderHistory: "Order History",
+                orderId: "Order ID", date: "Date", amount: "Amount", marks: "Marks", questions: "Questions",
+                reportCard: "Report Card", downloadPDF: "Download PDF", downloadImage: "Download as Image", close: "Close",
+                selectCareer: "Select Career for Test", whichCareer: "Which career would you like to test your knowledge on?", cancel: "Cancel"
+            },
+            hi: {
+                appName: "करियर लर्न", welcome: "स्वागत है", logout: "लॉगआउट", settings: "सेटिंग्स", careers: "करियर",
+                courses: "कोर्सेस", skills: "कौशल", books: "पुस्तकें", tests: "टेस्ट", careerPath: "करियर पथ",
+                achievements: "उपलब्धियां", progress: "प्रगति", signup: "साइन अप", login: "लॉग इन", search: "खोजें",
+                startAssessment: "मूल्यांकन शुरू करें", back: "वापस", yourResult: "आपका परिणाम", recommendedCareer: "अनुशंसित करियर",
+                yourLevel: "आपका स्तर", keySkills: "मुख्य कौशल", customerSupport: "ग्राहक सहायता", language: "भाषा",
+                videos: "वीडियो", stepByStep: "चरण दर चरण", codeWriting: "कोड लेखन", skillTest: "परीक्षण",
+                runCode: "कोड चलाएं", output: "आउटपुट", startTest: "टेस्ट शुरू करें", score: "स्कोर", passingMarks: "पासिंग मार्क्स",
+                certificate: "प्रमाणपत्र", download: "डाउनलोड", videoLessons: "वीडियो पाठ", liveClasses: "लाइव कक्षाएं",
+                myNotes: "मेरे नोट्स", upcomingClasses: "आगामी कक्षाएं", classesAttended: "भाग ली गई कक्षाएं",
+                classesMissed: "छूटी हुई कक्षाएं", noClassesAttended: "अभी तक कोई कक्षा में भाग नहीं लिया",
+                noClassesMissed: "कोई छूटी हुई कक्षा नहीं", createNote: "नया नोट बनाएं", save: "सहेजें", cancel: "रद्द करें",
+                view: "देखें", delete: "हटाएं", orderNow: "अभी ऑर्डर करें", placeOrder: "ऑर्डर दें", address: "डिलीवरी पता",
+                total: "कुल", quantity: "मात्रा", billGenerated: "बिल जनरेट हुआ", orderPlaced: "ऑर्डर सफलतापूर्वक दिया गया",
+                noAchievements: "अभी तक कोई उपलब्धि नहीं", points: "अंक", level: "स्तर", testsTaken: "टेस्ट दिए",
+                achievementsCount: "उपलब्धियां", careerPathStatus: "करियर पथ", completed: "पूर्ण", notStarted: "शुरू नहीं हुआ",
+                overview: "अवलोकन", roadmap: "चरणबद्ध रोडमैप", education: "शैक्षिक आवश्यकताएं", skillsRequired: "आवश्यक कौशल",
+                salaryRange: "वेतन सीमा", topCompanies: "शीर्ष कंपनियां", futureScope: "भविष्य का दायरा",
+                certifications: "प्रमाणपत्र", resources: "संसाधन", successTips: "सफलता टिप्स", enrollNow: "अभी नामांकन करें",
+                scheduleReminder: "अनुस्मारक सेट करें", question: "प्रश्न", of: "का", previous: "पिछला", next: "अगला",
+                submitTest: "टेस्ट जमा करें", yourScore: "आपका स्कोर", passed: "पास", failed: "फेल", result: "परिणाम",
+                orderHistory: "ऑर्डर इतिहास", orderId: "ऑर्डर आईडी", date: "तारीख", amount: "राशि", marks: "अंक",
+                questions: "प्रश्न", reportCard: "रिपोर्ट कार्ड", downloadPDF: "पीडीएफ डाउनलोड करें", downloadImage: "छवि के रूप में डाउनलोड करें", close: "बंद करें",
+                selectCareer: "टेस्ट के लिए करियर चुनें", whichCareer: "आप किस करियर पर अपना ज्ञान परीक्षण करना चाहेंगे?", cancel: "रद्द करें"
+            },
+            kn: {
+                appName: "ಕರಿಯರ್ ಲರ್ನ್", welcome: "ಸ್ವಾಗತ", logout: "ಲಾಗ್ ಔಟ್", settings: "ಸೆಟ್ಟಿಂಗ್ಗಳು", careers: "ವೃತ್ತಿಗಳು",
+                courses: "ಕೋರ್ಸ್ಗಳು", skills: "ಕೌಶಲ್ಯಗಳು", books: "ಪುಸ್ತಕಗಳು", tests: "ಪರೀಕ್ಷೆಗಳು", careerPath: "ವೃತ್ತಿ ಮಾರ್ಗ",
+                achievements: "ಸಾಧನೆಗಳು", progress: "ಪ್ರಗತಿ", signup: "ಸೈನ್ ಅಪ್", login: "ಲಾಗಿನ್", search: "ಹುಡುಕು",
+                startAssessment: "ಮೌಲ್ಯಮಾಪನ ಪ್ರಾರಂಭಿಸಿ", back: "ಹಿಂದೆ", yourResult: "ನಿಮ್ಮ ಫಲಿತಾಂಶ", recommendedCareer: "ಶಿಫಾರಸು ವೃತ್ತಿ",
+                yourLevel: "ನಿಮ್ಮ ಮಟ್ಟ", keySkills: "ಪ್ರಮುಖ ಕೌಶಲ್ಯಗಳು", customerSupport: "ಗ್ರಾಹಕ ಬೆಂಬಲ", language: "ಭಾಷೆ",
+                videos: "ವೀಡಿಯೊಗಳು", stepByStep: "ಹಂತ ಹಂತವಾಗಿ", codeWriting: "ಕೋಡ್ ಬರವಣಿಗೆ", skillTest: "ಪರೀಕ್ಷೆ",
+                runCode: "ಕೋಡ್ ರನ್ ಮಾಡಿ", output: "ಔಟ್ಪುಟ್", startTest: "ಪರೀಕ್ಷೆ ಪ್ರಾರಂಭಿಸಿ", score: "ಸ್ಕೋರ್",
+                passingMarks: "ಪಾಸಿಂಗ್ ಮಾರ್ಕ್ಸ್", certificate: "ಪ್ರಮಾಣಪತ್ರ", download: "ಡೌನ್‌ಲೋಡ್", videoLessons: "ವೀಡಿಯೊ ಪಾಠಗಳು",
+                liveClasses: "ಲೈವ್ ತರಗತಿಗಳು", myNotes: "ನನ್ನ ಟಿಪ್ಪಣಿಗಳು", upcomingClasses: "ಮುಂಬರುವ ತರಗತಿಗಳು",
+                classesAttended: "ಹಾಜರಾದ ತರಗತಿಗಳು", classesMissed: "ತಪ್ಪಿದ ತರಗತಿಗಳು", noClassesAttended: "ಇನ್ನೂ ಯಾವುದೇ ತರಗತಿಗಳಿಗೆ ಹಾಜರಾಗಿಲ್ಲ",
+                noClassesMissed: "ತಪ್ಪಿದ ತರಗತಿಗಳಿಲ್ಲ", createNote: "ಹೊಸ ಟಿಪ್ಪಣಿ ರಚಿಸಿ", save: "ಉಳಿಸಿ", cancel: "ರದ್ದುಮಾಡಿ",
+                view: "ವೀಕ್ಷಿಸಿ", delete: "ಅಳಿಸಿ", orderNow: "ಈಗ ಆರ್ಡರ್ ಮಾಡಿ", placeOrder: "ಆರ್ಡರ್ ಇರಿಸಿ", address: "ವಿತರಣಾ ವಿಳಾಸ",
+                total: "ಒಟ್ಟು", quantity: "ಪ್ರಮಾಣ", billGenerated: "ಬಿಲ್ ರಚಿಸಲಾಗಿದೆ", orderPlaced: "ಆರ್ಡರ್ ಯಶಸ್ವಿಯಾಗಿ ಇರಿಸಲಾಗಿದೆ",
+                noAchievements: "ಇನ್ನೂ ಯಾವುದೇ ಸಾಧನೆಗಳಿಲ್ಲ", points: "ಅಂಕಗಳು", level: "ಮಟ್ಟ", testsTaken: "ಪರೀಕ್ಷೆಗಳನ್ನು ತೆಗೆದುಕೊಂಡಿದ್ದಾರೆ",
+                achievementsCount: "ಸಾಧನೆಗಳು", careerPathStatus: "ವೃತ್ತಿ ಮಾರ್ಗ", completed: "ಪೂರ್ಣಗೊಂಡಿದೆ", notStarted: "ಪ್ರಾರಂಭಿಸಿಲ್ಲ",
+                overview: "ಅವಲೋಕನ", roadmap: "ಹಂತ ಹಂತದ ರೋಡ್ಮ್ಯಾಪ್", education: "ಶೈಕ್ಷಣಿಕ ಅವಶ್ಯಕತೆಗಳು", skillsRequired: "ಅಗತ್ಯ ಕೌಶಲ್ಯಗಳು",
+                salaryRange: "ಸಂಬಳ ವ್ಯಾಪ್ತಿ", topCompanies: "ಪ್ರಮುಖ ಕಂಪನಿಗಳು", futureScope: "ಭವಿಷ್ಯದ ವ್ಯಾಪ್ತಿ",
+                certifications: "ಪ್ರಮಾಣೀಕರಣಗಳು", resources: "ಸಂಪನ್ಮೂಲಗಳು", successTips: "ಯಶಸ್ಸಿನ ಸಲಹೆಗಳು", enrollNow: "ಈಗ ನೋಂದಾಯಿಸಿ",
+                scheduleReminder: "ರಿಮೈಂಡರ್ ಹೊಂದಿಸಿ", question: "ಪ್ರಶ್ನೆ", of: "ರಲ್ಲಿ", previous: "ಹಿಂದೆ", next: "ಮುಂದೆ",
+                submitTest: "ಪರೀಕ್ಷೆ ಸಲ್ಲಿಸಿ", yourScore: "ನಿಮ್ಮ ಸ್ಕೋರ್", passed: "ಪಾಸ್", failed: "ಫೇಲ್", result: "ಫಲಿತಾಂಶ",
+                orderHistory: "ಆರ್ಡರ್ ಇತಿಹಾಸ", orderId: "ಆರ್ಡರ್ ಐಡಿ", date: "ದಿನಾಂಕ", amount: "ಮೊತ್ತ", marks: "ಅಂಕಗಳು",
+                questions: "ಪ್ರಶ್ನೆಗಳು", reportCard: "ರಿಪೋರ್ಟ್ ಕಾರ್ಡ್", downloadPDF: "ಪಿಡಿಎಫ್ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ", downloadImage: "ಚಿತ್ರವಾಗಿ ಡೌನ್‌ಲೋಡ್ ಮಾಡಿ", close: "ಮುಚ್ಚಿ",
+                selectCareer: "ಪರೀಕ್ಷೆಗಾಗಿ ವೃತ್ತಿಯನ್ನು ಆಯ್ಕೆಮಾಡಿ", whichCareer: "ನಿಮ್ಮ ಜ್ಞಾನವನ್ನು ಪರೀಕ್ಷಿಸಲು ನೀವು ಯಾವ ವೃತ್ತಿಯನ್ನು ಬಯಸುತ್ತೀರಿ?", cancel: "ರದ್ದುಮಾಡಿ"
+            }
+        };
+        
+        let currentLang = localStorage.getItem('language') || 'en';
+        function t(key) { return translations[currentLang][key] || key; }
+        
+        // ==================== COMPLETE CAREER DATABASE ====================
+        const careerCategories = {
+            "1": { nameEn: "💻 Technology & AI Careers", nameHi: "💻 प्रौद्योगिकी और एआई करियर", nameKn: "💻 ತಂತ್ರಜ್ಞಾನ ಮತ್ತು ಎಐ ವೃತ್ತಿಗಳು", descriptionEn: "Build software, apps, AI systems", descriptionHi: "सॉफ्टवेयर, ऐप्स, एआई सिस्टम बनाएं", descriptionKn: "ಸಾಫ್ಟ್‌ವೇರ್, ಅಪ್ಲಿಕೇಶನ್ಗಳು, ಎಐ ವ್ಯವಸ್ಥೆಗಳನ್ನು ನಿರ್ಮಿಸಿ", icon: "fa-microchip", careers: ["AI Engineer","Machine Learning Engineer","Data Scientist","Data Analyst","Software Developer","Web Developer","Cybersecurity Analyst","Cloud Engineer"] },
+            "2": { nameEn: "🏥 Healthcare Careers", nameHi: "🏥 स्वास्थ्य सेवा करियर", nameKn: "🏥 ಆರೋಗ್ಯ ರಕ್ಷಣೆ ವೃತ್ತಿಗಳು", descriptionEn: "Medical care and treatment", descriptionHi: "चिकित्सा देखभाल और उपचार", descriptionKn: "ವೈದ್ಯಕೀಯ ಆರೈಕೆ ಮತ್ತು ಚಿಕಿತ್ಸೆ", icon: "fa-heartbeat", careers: ["Doctor","Surgeon","Nurse","Dentist","Pharmacist","Physiotherapist","Psychologist","Cardiologist"] },
+            "3": { nameEn: "⚖️ Law & Government Careers", nameHi: "⚖️ कानून और सरकार करियर", nameKn: "⚖️ ಕಾನೂನು ಮತ್ತು ಸರ್ಕಾರ ವೃತ್ತಿಗಳು", descriptionEn: "Legal systems and governance", descriptionHi: "कानूनी प्रणाली और शासन", descriptionKn: "ಕಾನೂನು ವ್ಯವಸ್ಥೆಗಳು ಮತ್ತು ಆಡಳಿತ", icon: "fa-gavel", careers: ["Lawyer","Judge","Legal Advisor","Police Officer","IAS Officer","IPS Officer","Diplomat"] },
+            "4": { nameEn: "💰 Business & Finance Careers", nameHi: "💰 व्यवसाय और वित्त करियर", nameKn: "💰 ವ್ಯಾಪಾರ ಮತ್ತು ಹಣಕಾಸು ವೃತ್ತಿಗಳು", descriptionEn: "Money management and business", descriptionHi: "धन प्रबंधन और व्यवसाय", descriptionKn: "ಹಣ ನಿರ್ವಹಣೆ ಮತ್ತು ವ್ಯಾಪಾರ", icon: "fa-chart-line", careers: ["Entrepreneur","Business Analyst","Investment Banker","Accountant","Marketing Manager","HR Manager","Product Manager"] },
+            "5": { nameEn: "🎨 Creative & Media Careers", nameHi: "🎨 रचनात्मक और मीडिया करियर", nameKn: "🎨 ಸೃಜನಾತ್ಮಕ ಮತ್ತು ಮಾಧ್ಯಮ ವೃತ್ತಿಗಳು", descriptionEn: "Design and content creation", descriptionHi: "डिजाइन और सामग्री निर्माण", descriptionKn: "ವಿನ್ಯಾಸ ಮತ್ತು ವಿಷಯ ರಚನೆ", icon: "fa-palette", careers: ["Graphic Designer","Animator","Video Editor","Photographer","Content Creator","YouTuber"] }
+        };
+        
+        function getCategoryName(cat) { if(currentLang === 'en') return cat.nameEn; if(currentLang === 'hi') return cat.nameHi; return cat.nameKn; }
+        function getCategoryDesc(cat) { if(currentLang === 'en') return cat.descriptionEn; if(currentLang === 'hi') return cat.descriptionHi; return cat.descriptionKn; }
+        
+        // Skills Database with HTML/CSS/JS combined support
+        const skillsDatabase = {
+            "python": { name: "Python Programming", icon: "fab fa-python", color: "#3776ab",
+                videos: [{ title: "Python Introduction", url: "https://www.youtube.com/embed/rfscVS0vtbw", duration: "10:00" }],
+                steps: "Step 1: Install Python\nStep 2: Learn Basic Syntax\nStep 3: Practice with Examples\nStep 4: Build Projects",
+                codeExamples: { 
+                    python: 'print("Hello, World!")\n\na = 10\nb = 5\nprint(f"Sum: {a + b}")', 
+                    javascript: 'console.log("Hello, World!");\nlet a = 10;\nlet b = 5;\nconsole.log("Sum: " + (a + b));', 
+                    htmlcssjs: '<!DOCTYPE html>\n<html>\n<head>\n<style>\nbody { font-family: Arial; text-align: center; padding: 50px; background: linear-gradient(135deg, #667eea, #764ba2); color: white; }\nh1 { font-size: 48px; }\nbutton { padding: 10px 20px; font-size: 18px; background: white; border: none; border-radius: 10px; cursor: pointer; }\n</style>\n</head>\n<body>\n<h1>Hello, World!</h1>\n<p>This is HTML/CSS/JS Combined</p>\n<button onclick="document.body.style.background = \'#333\'">Change Background</button>\n<script>\nconsole.log("JavaScript is running!");\nalert("Welcome to Career Learn!");\n<\/script>\n</body>\n</html>',
+                    react: 'function App() { return <h1>Hello!</h1>; }', 
+                    kotlin: 'fun main() { println("Hello!") }', 
+                    java: 'public class Main { public static void main(String[] args) { System.out.println("Hello!"); } }', 
+                    cpp: '#include <iostream>\nusing namespace std;\nint main() { cout << "Hello!"; return 0; }' 
+                },
+                test: { questions: [{ text: "What is the correct way to create a variable in Python?", options: ["var x = 5", "x = 5", "int x = 5", "let x = 5"], correct: 1 }] }
+            }
+        };
+        
+        const booksDatabase = {
+            "1": { id: "1", title: "Python Programming", author: "John Doe", price: 499, description: "Complete Python guide" },
+            "2": { id: "2", title: "Web Development", author: "Jane Smith", price: 599, description: "Full stack web development" },
+            "3": { id: "3", title: "Data Science Handbook", author: "Dr. Kumar", price: 699, description: "Master data science" }
+        };
+        
+        // 30 Career Path Questions
+        const careerQuestions = [
+            { textEn: "Do you enjoy working with computers and technology?", textHi: "क्या आप कंप्यूटर और प्रौद्योगिकी के साथ काम करने का आनंद लेते हैं?", textKn: "ನೀವು ಕಂಪ್ಯೂಟರ್ಗಳು ಮತ್ತು ತಂತ್ರಜ್ಞಾನದೊಂದಿಗೆ ಕೆಲಸ ಮಾಡುವುದನ್ನು ಆನಂದಿಸುತ್ತೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "tech" },
+            { textEn: "Are you interested in healthcare and helping people?", textHi: "क्या आप स्वास्थ्य सेवा और लोगों की मदद करने में रुचि रखते हैं?", textKn: "ನೀವು ಆರೋಗ್ಯ ರಕ್ಷಣೆ ಮತ್ತು ಜನರಿಗೆ ಸಹಾಯ ಮಾಡುವಲ್ಲಿ ಆಸಕ್ತಿ ಹೊಂದಿದ್ದೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "medical" },
+            { textEn: "Do you like business, finance, and numbers?", textHi: "क्या आप व्यवसाय, वित्त और संख्याओं को पसंद करते हैं?", textKn: "ನೀವು ವ್ಯಾಪಾರ, ಹಣಕಾಸು ಮತ್ತು ಸಂಖ್ಯೆಗಳನ್ನು ಇಷ್ಟಪಡುತ್ತೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "business" },
+            { textEn: "Are you creative and enjoy art and design?", textHi: "क्या आप रचनात्मक हैं और कला और डिजाइन का आनंद लेते हैं?", textKn: "ನೀವು ಸೃಜನಶೀಲರಾಗಿದ್ದೀರಾ ಮತ್ತು ಕಲೆ ಮತ್ತು ವಿನ್ಯಾಸವನ್ನು ಆನಂದಿಸುತ್ತೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "creative" },
+            { textEn: "Do you enjoy solving complex problems?", textHi: "क्या आप जटिल समस्याओं को हल करने का आनंद लेते हैं?", textKn: "ನೀವು ಸಂಕೀರ್ಣ ಸಮಸ್ಯೆಗಳನ್ನು ಪರಿಹರಿಸುವುದನ್ನು ಆನಂದಿಸುತ್ತೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "tech" },
+            { textEn: "Are you good at communicating with others?", textHi: "क्या आप दूसरों के साथ संवाद करने में अच्छे हैं?", textKn: "ನೀವು ಇತರರೊಂದಿಗೆ ಸಂವಹನ ಮಾಡುವಲ್ಲಿ ಉತ್ತಮರಾಗಿದ್ದೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "business" },
+            { textEn: "Do you like working with data and analysis?", textHi: "क्या आप डेटा और विश्लेषण के साथ काम करना पसंद करते हैं?", textKn: "ನೀವು ಡೇಟಾ ಮತ್ತು ವಿಶ್ಲೇಷಣೆಯೊಂದಿಗೆ ಕೆಲಸ ಮಾಡಲು ಇಷ್ಟಪಡುತ್ತೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "tech" },
+            { textEn: "Are you interested in law and justice?", textHi: "क्या आप कानून और न्याय में रुचि रखते हैं?", textKn: "ನೀವು ಕಾನೂನು ಮತ್ತು ನ್ಯಾಯದಲ್ಲಿ ಆಸಕ್ತಿ ಹೊಂದಿದ್ದೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "law" },
+            { textEn: "Do you enjoy teaching and guiding others?", textHi: "क्या आप दूसरों को पढ़ाने और मार्गदर्शन करने का आनंद लेते हैं?", textKn: "ನೀವು ಇತರರಿಗೆ ಕಲಿಸುವುದನ್ನು ಮತ್ತು ಮಾರ್ಗದರ್ಶನ ಮಾಡುವುದನ್ನು ಆನಂದಿಸುತ್ತೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "education" },
+            { textEn: "Are you interested in research and development?", textHi: "क्या आप अनुसंधान और विकास में रुचि रखते हैं?", textKn: "ನೀವು ಸಂಶೋಧನೆ ಮತ್ತು ಅಭಿವೃದ್ಧಿಯಲ್ಲಿ ಆಸಕ್ತಿ ಹೊಂದಿದ್ದೀರಾ?", options: ["Yes", "Somewhat", "Neutral", "No"], type: "science" }
+        ];
+        // Add 20 more questions to make total 30
+        for(let i = 10; i <= 30; i++) {
+            careerQuestions.push({ textEn: `Question ${i}: Do you enjoy learning new skills?`, textHi: `प्रश्न ${i}: क्या आप नए कौशल सीखने का आनंद लेते हैं?`, textKn: `ಪ್ರಶ್ನೆ ${i}: ನೀವು ಹೊಸ ಕೌಶಲ್ಯಗಳನ್ನು ಕಲಿಯುವುದನ್ನು ಆನಂದಿಸುತ್ತೀರಾ?`, options: ["Yes", "Somewhat", "Neutral", "No"], type: "general" });
+        }
+        
+        function getQuestionText(q) { if(currentLang === 'en') return q.textEn; if(currentLang === 'hi') return q.textHi; return q.textKn; }
+        
+        let currentUser = null;
+        let users = [];
+        let userProgress = {};
+        let selectedCategory = null;
+        let selectedCareer = null;
+        let selectedSkill = null;
+        let orders = [];
+        
+        function showToast(msg) { const toast = document.createElement('div'); toast.className = 'toast'; toast.innerHTML = msg; document.body.appendChild(toast); setTimeout(() => toast.remove(), 3000); }
+        function generateUserId() { return String(users.filter(u => !u.isAdmin).length + 1).padStart(10, '0'); }
+        function generateOrderId() { return 'ORD' + Date.now() + Math.floor(Math.random() * 1000); }
+        
+        function loadData() {
+            const savedUser = localStorage.getItem('careerLearnUser');
+            if (savedUser) currentUser = JSON.parse(savedUser);
+            const savedUsers = localStorage.getItem('careerLearnUsers');
+            if (savedUsers) users = JSON.parse(savedUsers);
+            const savedProgress = localStorage.getItem('careerLearnProgress');
+            if (savedProgress) userProgress = JSON.parse(savedProgress);
+            const savedOrders = localStorage.getItem('userOrders');
+            if (savedOrders) orders = JSON.parse(savedOrders);
+        }
+        
+        function saveData() {
+            if (currentUser) localStorage.setItem('careerLearnUser', JSON.stringify(currentUser));
+            localStorage.setItem('careerLearnUsers', JSON.stringify(users));
+            localStorage.setItem('careerLearnProgress', JSON.stringify(userProgress));
+            localStorage.setItem('userOrders', JSON.stringify(orders));
+        }
+        
+        // ==================== AUTH ====================
+        function renderAuth() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div style="min-height:100vh;display:flex;justify-content:center;align-items:center;padding:20px;background:linear-gradient(135deg,#667eea,#764ba2);">
+                    <div style="background:white;border-radius:32px;padding:40px;max-width:500px;width:100%;text-align:center;">
+                        <div style="width:80px;height:80px;background:linear-gradient(135deg,#667eea,#764ba2);border-radius:20px;display:flex;align-items:center;justify-content:center;margin:0 auto 20px;"><i class="fas fa-graduation-cap" style="font-size:40px;color:white;"></i></div>
+                        <h1 style="font-size:32px;background:linear-gradient(135deg,#667eea,#764ba2);-webkit-background-clip:text;-webkit-text-fill-color:transparent;">${t('appName')}</h1>
+                        <p style="color:#718096;margin-bottom:30px;">Your AI-Powered Career Guide</p>
+                        <div id="step1"><input type="text" id="goalInput" class="search-bar" placeholder="What is your career goal?" style="margin-bottom:15px;"><input type="text" id="fieldInput" class="search-bar" placeholder="Which field interests you?" style="margin-bottom:20px;"><button id="continueBtn" class="btn-primary" style="background:linear-gradient(135deg,#667eea,#764ba2);color:white;border:none;padding:14px;border-radius:50px;width:100%;font-weight:600;cursor:pointer;">Continue →</button></div>
+                        <div id="authForms" style="display:none;"><div style="display:flex;gap:12px;margin-bottom:20px;"><button id="showSignupBtn" class="btn-primary" style="flex:1;">${t('signup')}</button><button id="showLoginBtn" class="btn-secondary" style="flex:1;">${t('login')}</button></div>
+                        <div id="signupContainer" style="display:none;"><input type="text" id="signupName" class="search-bar" placeholder="Full Name" style="margin-bottom:10px;"><input type="text" id="signupLevel" class="search-bar" placeholder="Level" style="margin-bottom:10px;"><input type="number" id="signupAge" class="search-bar" placeholder="Age" style="margin-bottom:10px;"><input type="text" id="signupClass" class="search-bar" placeholder="Class" style="margin-bottom:10px;"><input type="text" id="signupLocation" class="search-bar" placeholder="Location" style="margin-bottom:10px;"><input type="tel" id="signupPhone" class="search-bar" placeholder="Phone" style="margin-bottom:10px;"><input type="email" id="signupEmail" class="search-bar" placeholder="Email" style="margin-bottom:10px;"><input type="password" id="signupPassword" class="search-bar" placeholder="Password" style="margin-bottom:20px;"><button id="signupSubmitBtn" class="btn-primary" style="width:100%;">${t('signup')}</button></div>
+                        <div id="loginContainer" style="display:none;"><input type="text" id="loginName" class="search-bar" placeholder="Name" style="margin-bottom:10px;"><input type="text" id="loginLevel" class="search-bar" placeholder="Level" style="margin-bottom:10px;"><input type="number" id="loginAge" class="search-bar" placeholder="Age" style="margin-bottom:10px;"><input type="text" id="loginClass" class="search-bar" placeholder="Class" style="margin-bottom:10px;"><input type="password" id="loginPassword" class="search-bar" placeholder="Password" style="margin-bottom:20px;"><button id="loginSubmitBtn" class="btn-primary" style="width:100%;">${t('login')}</button></div></div>
+                        <button id="adminLoginBtn" style="margin-top:20px;background:none;border:none;color:#667eea;cursor:pointer;font-weight:600;">Admin Login →</button>
+                    </div>
+                </div>
+            `;
+            
+            document.getElementById('continueBtn').onclick = () => { document.getElementById('step1').style.display = 'none'; document.getElementById('authForms').style.display = 'block'; };
+            document.getElementById('showSignupBtn').onclick = () => { document.getElementById('signupContainer').style.display = 'block'; document.getElementById('loginContainer').style.display = 'none'; };
+            document.getElementById('showLoginBtn').onclick = () => { document.getElementById('signupContainer').style.display = 'none'; document.getElementById('loginContainer').style.display = 'block'; };
+            document.getElementById('signupSubmitBtn').onclick = () => {
+                const userData = { id: generateUserId(), name: document.getElementById('signupName').value, level: document.getElementById('signupLevel').value, age: parseInt(document.getElementById('signupAge').value), class: document.getElementById('signupClass').value, location: document.getElementById('signupLocation').value, phone: document.getElementById('signupPhone').value, email: document.getElementById('signupEmail').value, password: document.getElementById('signupPassword').value, isAdmin: false };
+                if (!userData.name || !userData.email) { showToast('Fill all fields'); return; }
+                if (users.find(u => u.email === userData.email)) { showToast('Email registered'); return; }
+                users.push(userData);
+                userProgress[userData.id] = { points: 0, level: 1, achievements: [], testResults: [], skillCertificates: [], orders: [], notes: [] };
+                saveData(); currentUser = userData; saveData(); showToast('Account created! ID: ' + userData.id); renderDashboard();
+            };
+            document.getElementById('loginSubmitBtn').onclick = () => {
+                const user = users.find(u => u.name === document.getElementById('loginName').value && u.level === document.getElementById('loginLevel').value && u.age == document.getElementById('loginAge').value && u.class === document.getElementById('loginClass').value && u.password === document.getElementById('loginPassword').value);
+                if (user) { currentUser = user; saveData(); showToast('Login successful!'); renderDashboard(); }
+                else showToast('Invalid credentials');
+            };
+            document.getElementById('adminLoginBtn').onclick = () => {
+                const pwd = prompt("Enter Admin Password:");
+                if (pwd === "admin123") { currentUser = { id: "ADMIN", name: "Admin", isAdmin: true }; renderDashboard(); }
+                else showToast("Wrong password");
+            };
+        }
+        
+        // ==================== DASHBOARD ====================
+        function renderDashboard() {
+            const app = document.getElementById('app');
+            app.innerHTML = `
+                <div class="main-container">
+                    <div class="header"><div class="logo-area"><div class="logo-icon"><i class="fas fa-graduation-cap"></i></div><span class="logo-text">${t('appName')}</span></div>
+                    <div class="header-actions"><button class="settings-btn" id="settingsBtn"><i class="fas fa-cog"></i></button><div class="user-info"><div class="user-name">${t('welcome')}, ${currentUser.name}</div><div class="user-id">ID: ${currentUser.id}</div></div><button class="logout-btn" id="logoutBtn">${t('logout')}</button></div></div>
+                    <div class="nav-tabs"><button class="nav-tab active" data-page="careers">${t('careers')}</button><button class="nav-tab" data-page="courses">${t('courses')}</button><button class="nav-tab" data-page="skills">${t('skills')}</button><button class="nav-tab" data-page="books">${t('books')}</button><button class="nav-tab" data-page="tests">${t('tests')}</button><button class="nav-tab" data-page="careerPath">${t('careerPath')}</button><button class="nav-tab" data-page="achievements">${t('achievements')}</button><button class="nav-tab" data-page="progress">${t('progress')}</button></div>
+                    <div class="content-area" id="contentArea"></div>
+                    <div class="cc-float" id="ccBtn">CC</div>
+                </div>
+            `;
+            document.getElementById('logoutBtn').onclick = () => { currentUser = null; saveData(); renderAuth(); };
+            document.getElementById('settingsBtn').onclick = () => showSettings();
+            document.getElementById('ccBtn').onclick = () => showToast("CC: Complete Career Path to claim certificate!");
+            document.querySelectorAll('.nav-tab').forEach(btn => { btn.onclick = () => { document.querySelectorAll('.nav-tab').forEach(b => b.classList.remove('active')); btn.classList.add('active'); showPage(btn.dataset.page); }; });
+            showPage('careers');
+        }
+        
+        function showPage(page) {
+            const container = document.getElementById('contentArea');
+            if (!container) return;
+            if (page === 'careers') renderCareers(container);
+            else if (page === 'courses') renderCourses(container);
+            else if (page === 'skills') renderSkills(container);
+            else if (page === 'books') renderBooks(container);
+            else if (page === 'tests') renderTests(container);
+            else if (page === 'careerPath') renderCareerPath(container);
+            else if (page === 'achievements') renderAchievements(container);
+            else if (page === 'progress') renderProgress(container);
+        }
+        
+        // ==================== CAREERS ====================
+        function renderCareers(container) {
+            if (selectedCareer) { renderCareerDetail(container); return; }
+            if (selectedCategory) { renderCareersList(container); return; }
+            container.innerHTML = `<h2>${t('careers')}</h2><input type="text" id="careerSearch" class="search-bar" placeholder="${t('search')}..."><div class="categories-grid" id="categoriesGrid"></div>`;
+            const grid = document.getElementById('categoriesGrid');
+            Object.entries(careerCategories).forEach(([id, cat]) => {
+                const card = document.createElement('div'); card.className = 'category-card';
+                card.innerHTML = `<i class="fas ${cat.icon}" style="font-size:40px;color:#667eea;"></i><h3>${getCategoryName(cat)}</h3><p>${getCategoryDesc(cat)}</p><div style="margin-top:10px;"><strong>${cat.careers.length}+ careers</strong></div>`;
+                card.onclick = () => { selectedCategory = id; renderCareers(container); };
+                grid.appendChild(card);
+            });
+        }
+        
+        function renderCareersList(container) {
+            const category = careerCategories[selectedCategory];
+            container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${getCategoryName(category)}</h2><p>${getCategoryDesc(category)}</p><input type="text" id="careerListSearch" class="search-bar" placeholder="${t('search')}..."><div class="skills-grid" id="careersList"></div>`;
+            const careersGrid = document.getElementById('careersList');
+            careersGrid.innerHTML = category.careers.map(c => `<div class="skill-card"><i class="fas fa-briefcase" style="font-size:30px;color:#667eea;"></i><h4>${c}</h4><p>Click to view detailed roadmap</p></div>`).join('');
+            document.getElementById('backBtn').onclick = () => { selectedCategory = null; renderCareers(container); };
+            document.getElementById('careerListSearch').oninput = (e) => { const term = e.target.value.toLowerCase(); document.querySelectorAll('#careersList .skill-card').forEach(card => { card.style.display = card.querySelector('h4').innerText.toLowerCase().includes(term) ? 'block' : 'none'; }); };
+            document.querySelectorAll('#careersList .skill-card').forEach((card, idx) => { card.onclick = () => { selectedCareer = category.careers[idx]; renderCareers(container); }; });
+        }
+        
+        function renderCareerDetail(container) {
+            const topics = [t('overview'), t('roadmap'), t('education'), t('skillsRequired'), t('salaryRange'), t('topCompanies'), t('futureScope'), t('certifications'), t('resources'), t('successTips')];
+            let activeTopic = 0;
+            const topicContents = [
+                `${selectedCareer} is an exciting career path with great opportunities. Requires dedication and continuous learning.`,
+                `1. Complete 10+2 education\n2. Pursue undergraduate degree\n3. Gain practical experience\n4. Build portfolio\n5. Get certified\n6. Apply for jobs`,
+                "Bachelor's degree in relevant field. Master's degree for senior positions.",
+                "Strong analytical abilities, excellent communication, teamwork, technical expertise.",
+                "Entry Level: ₹3-6 LPA, Senior Level: ₹20-40 LPA",
+                "Google, Microsoft, Amazon, Infosys, TCS, Wipro",
+                "22% job growth by 2030, global opportunities available",
+                "AWS Certified, Google Professional, Microsoft Azure, PMP",
+                "Coursera, Udemy, YouTube tutorials, books, research papers",
+                "Network professionally, stay updated with trends, never stop learning"
+            ];
+            function renderTopicContent() { 
+                const contentDiv = document.getElementById('topicContent'); 
+                if (contentDiv) contentDiv.innerHTML = `<div style="white-space:pre-wrap; line-height:1.8;">${topicContents[activeTopic]}</div>`; 
+                document.querySelectorAll('.topic-tab').forEach((tab, idx) => { if (idx === activeTopic) tab.classList.add('active'); else tab.classList.remove('active'); }); 
+            }
+            container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${selectedCareer}</h2><div class="topic-tabs" id="topicTabs"></div><div class="topic-content" id="topicContent"></div>`;
+            const tabsDiv = document.getElementById('topicTabs');
+            topics.forEach((topic, idx) => { const tab = document.createElement('div'); tab.className = 'topic-tab'; tab.innerHTML = `${idx + 1}. ${topic}`; tab.onclick = () => { activeTopic = idx; renderTopicContent(); }; tabsDiv.appendChild(tab); });
+            document.getElementById('backBtn').onclick = () => { selectedCareer = null; renderCareers(container); };
+            renderTopicContent();
+        }
+        
+        // ==================== COURSES ====================
+        function renderCourses(container) {
+            let activeTab = 'videos';
+            const notes = userProgress[currentUser.id]?.notes || [];
+            
+            function renderContent() {
+                if (activeTab === 'videos') {
+                    document.getElementById('courseContent').innerHTML = `<div class="videos-grid"><div class="video-card"><div class="video-container"><iframe src="https://www.youtube.com/embed/rfscVS0vtbw" frameborder="0" allowfullscreen></iframe></div><h3>Python Full Course</h3><button class="nav-tab" style="background:#10b981;color:white;margin-top:10px;" onclick="showToast('${t('enrollNow')}')">${t('enrollNow')}</button></div><div class="video-card"><div class="video-container"><iframe src="https://www.youtube.com/embed/zJSY8tbf_ys" frameborder="0" allowfullscreen></iframe></div><h3>Web Development</h3><button class="nav-tab" style="background:#10b981;color:white;margin-top:10px;" onclick="showToast('${t('enrollNow')}')">${t('enrollNow')}</button></div></div>`;
+                }
+                else if (activeTab === 'live') {
+                    document.getElementById('courseContent').innerHTML = `<h3>${t('upcomingClasses')}</h3><div class="book-card"><strong>Python Advanced</strong><br>Instructor: Prof. Smith<br>Date: 2024-04-20 | Time: 10:00 AM</div><h3>${t('classesAttended')}</h3><div class="book-card"><p>${t('noClassesAttended')}</p></div><h3>${t('classesMissed')}</h3><div class="book-card"><p>${t('noClassesMissed')}</p></div>`;
+                }
+                else if (activeTab === 'notes') {
+                    let notesHtml = `<button id="createNoteBtn" class="nav-tab" style="background:#10b981;color:white;margin-bottom:20px;">+ ${t('createNote')}</button><div id="notesList" class="books-grid">${notes.map((note, i) => `<div class="book-card"><i class="fas fa-file-alt"></i> <strong>${note.title}</strong><br>${note.date}<br><button onclick="viewNote(${i})" class="nav-tab" style="background:#667eea;color:white;margin-top:5px;">${t('view')}</button> <button onclick="deleteNote(${i})" class="nav-tab" style="background:#ef4444;color:white;margin-top:5px;">${t('delete')}</button></div>`).join('')}</div><div id="noteEditor" style="display:none; margin-top:20px;"><input type="text" id="noteTitle" class="search-bar" placeholder="${t('title')}"><textarea id="noteContent" class="notes-editor" placeholder="Write your notes..."></textarea><button id="saveNoteBtn" class="nav-tab" style="background:#10b981;color:white;">${t('save')}</button><button id="cancelNoteBtn" class="nav-tab" style="background:#ef4444;color:white;">${t('cancel')}</button></div>`;
+                    document.getElementById('courseContent').innerHTML = notesHtml;
+                    window.viewNote = (i) => alert(notes[i].content);
+                    window.deleteNote = (i) => { if(confirm('Delete this note?')) { notes.splice(i,1); userProgress[currentUser.id].notes = notes; saveData(); renderContent(); showToast('Note deleted'); } };
+                    document.getElementById('createNoteBtn').onclick = () => { document.getElementById('noteEditor').style.display = 'block'; };
+                    document.getElementById('saveNoteBtn').onclick = () => {
+                        const title = document.getElementById('noteTitle').value, content = document.getElementById('noteContent').value;
+                        if(content) { notes.push({ title: title || `Note ${notes.length+1}`, content: content, date: new Date().toLocaleString() }); userProgress[currentUser.id].notes = notes; saveData(); renderContent(); showToast('Note saved!'); }
+                        else showToast('Please write something');
+                    };
+                    document.getElementById('cancelNoteBtn').onclick = () => { document.getElementById('noteEditor').style.display = 'none'; };
+                }
+            }
+            container.innerHTML = `<div style="display:flex;gap:12px;margin-bottom:20px;"><button id="videosTab" class="course-tab active">${t('videoLessons')}</button><button id="liveTab" class="course-tab">${t('liveClasses')}</button><button id="notesTab" class="course-tab">${t('myNotes')}</button></div><div id="courseContent"></div>`;
+            document.getElementById('videosTab').onclick = () => { activeTab = 'videos'; document.querySelectorAll('.course-tab').forEach(t=>t.classList.remove('active')); document.getElementById('videosTab').classList.add('active'); renderContent(); };
+            document.getElementById('liveTab').onclick = () => { activeTab = 'live'; document.querySelectorAll('.course-tab').forEach(t=>t.classList.remove('active')); document.getElementById('liveTab').classList.add('active'); renderContent(); };
+            document.getElementById('notesTab').onclick = () => { activeTab = 'notes'; document.querySelectorAll('.course-tab').forEach(t=>t.classList.remove('active')); document.getElementById('notesTab').classList.add('active'); renderContent(); };
+            renderContent();
+        }
+        
+        // ==================== SKILLS ====================
+        function renderSkills(container) {
+            if (selectedSkill) {
+                renderSkillDetail(container);
+                return;
+            }
+            container.innerHTML = `<h2>${t('skills')}</h2><div class="skills-grid" id="skillsGrid"></div>`;
+            const grid = document.getElementById('skillsGrid');
+            Object.entries(skillsDatabase).forEach(([id, skill]) => {
+                const card = document.createElement('div'); card.className = 'skill-card';
+                card.innerHTML = `<i class="${skill.icon}" style="font-size:40px;color:${skill.color};"></i><h3>${skill.name}</h3><p>Learn ${skill.name} from basics to advanced</p>`;
+                card.onclick = () => { selectedSkill = id; renderSkills(container); };
+                grid.appendChild(card);
+            });
+        }
+        
+        function renderSkillDetail(container) {
+            const skill = skillsDatabase[selectedSkill];
+            let activeTab = 'videos';
+            let codeLanguage = 'python';
+            let testStarted = false, testScore = null, testAnswers = [];
+            
+            function executeCode() {
+                const code = document.getElementById('codeInput').value;
+                const outputDiv = document.getElementById('codeOutput');
+                if (codeLanguage === 'htmlcssjs') {
+                    const iframe = document.createElement('iframe');
+                    iframe.style.width = '100%';
+                    iframe.style.height = '400px';
+                    iframe.style.border = 'none';
+                    iframe.style.borderRadius = '12px';
+                    iframe.style.background = 'white';
+                    outputDiv.innerHTML = '';
+                    outputDiv.appendChild(iframe);
+                    const doc = iframe.contentWindow.document;
+                    doc.open();
+                    doc.write(code);
+                    doc.close();
+                } else if (codeLanguage === 'javascript') {
+                    try {
+                        const result = eval(code);
+                        outputDiv.innerHTML = `<strong>${t('output')}:</strong><br>${result}`;
+                    } catch(e) { outputDiv.innerHTML = `<strong>Error:</strong><br>${e.message}`; }
+                } else {
+                    outputDiv.innerHTML = `<strong>${codeLanguage.toUpperCase()} ${t('output')}:</strong><br>${code.substring(0, 500)}`;
+                }
+            }
+            
+            function renderContent() {
+                if (activeTab === 'videos') {
+                    container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${skill.name}</h2><div class="nav-tabs" style="margin-bottom:20px;"><button class="nav-tab ${activeTab==='videos'?'active':''}" data-tab="videos">${t('videos')}</button><button class="nav-tab" data-tab="steps">${t('stepByStep')}</button><button class="nav-tab" data-tab="code">${t('codeWriting')}</button><button class="nav-tab" data-tab="test">${t('skillTest')}</button></div><div id="skillContent"></div>`;
+                    document.getElementById('skillContent').innerHTML = `<div class="videos-grid">${skill.videos.map(v => `<div class="video-card"><div class="video-container"><iframe src="${v.url}" frameborder="0" allowfullscreen></iframe></div><h3>${v.title}</h3><p>Duration: ${v.duration}</p></div>`).join('')}</div>`;
+                }
+                else if (activeTab === 'steps') {
+                    container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${skill.name}</h2><div class="nav-tabs" style="margin-bottom:20px;"><button class="nav-tab" data-tab="videos">${t('videos')}</button><button class="nav-tab ${activeTab==='steps'?'active':''}" data-tab="steps">${t('stepByStep')}</button><button class="nav-tab" data-tab="code">${t('codeWriting')}</button><button class="nav-tab" data-tab="test">${t('skillTest')}</button></div><div id="skillContent"></div>`;
+                    document.getElementById('skillContent').innerHTML = `<div class="book-card" style="white-space:pre-line;">${skill.steps}</div>`;
+                }
+                else if (activeTab === 'code') {
+                    container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${skill.name}</h2><div class="nav-tabs" style="margin-bottom:20px;"><button class="nav-tab" data-tab="videos">${t('videos')}</button><button class="nav-tab" data-tab="steps">${t('stepByStep')}</button><button class="nav-tab ${activeTab==='code'?'active':''}" data-tab="code">${t('codeWriting')}</button><button class="nav-tab" data-tab="test">${t('skillTest')}</button></div><div id="skillContent"></div>`;
+                    document.getElementById('skillContent').innerHTML = `
+                        <select id="codeLanguageSelect" style="background:#1e293b;color:white;border:none;padding:8px 16px;border-radius:50px;margin-bottom:15px;">
+                            <option value="python">Python</option>
+                            <option value="javascript">JavaScript</option>
+                            <option value="htmlcssjs">HTML/CSS/JS Combined</option>
+                            <option value="react">React</option>
+                            <option value="kotlin">Kotlin</option>
+                            <option value="java">Java</option>
+                            <option value="cpp">C++</option>
+                        </select>
+                        <div class="code-editor"><textarea id="codeInput" rows="12" style="width:100%;background:#0f172a;color:#e2e8f0;border:none;padding:15px;border-radius:12px;font-family:monospace;">${skill.codeExamples.python}</textarea><button id="runCodeBtn" class="nav-tab" style="background:#667eea;color:white;margin-top:10px;">${t('runCode')}</button><div id="codeOutput" class="code-output"></div></div>
+                    `;
+                    const codeSelect = document.getElementById('codeLanguageSelect');
+                    const codeArea = document.getElementById('codeInput');
+                    codeSelect.onchange = () => { codeLanguage = codeSelect.value; codeArea.value = skill.codeExamples[codeLanguage] || skill.codeExamples.python; };
+                    document.getElementById('runCodeBtn').onclick = executeCode;
+                }
+                else if (activeTab === 'test') {
+                    if (!testStarted) {
+                        container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${skill.name}</h2><div class="nav-tabs" style="margin-bottom:20px;"><button class="nav-tab" data-tab="videos">${t('videos')}</button><button class="nav-tab" data-tab="steps">${t('stepByStep')}</button><button class="nav-tab" data-tab="code">${t('codeWriting')}</button><button class="nav-tab ${activeTab==='test'?'active':''}" data-tab="test">${t('skillTest')}</button></div><div id="skillContent"></div>`;
+                        document.getElementById('skillContent').innerHTML = `<div class="book-card"><h3>${skill.name} - ${t('skillTest')}</h3><p>${t('questions')}: ${skill.test.questions.length} | ${t('passingMarks')}: 40%</p><button id="startTestBtn" class="nav-tab" style="background:#667eea;color:white;">${t('startTest')}</button></div>`;
+                        document.getElementById('startTestBtn').onclick = () => { testStarted = true; renderContent(); };
+                    } else if (testScore !== null) {
+                        const passed = testScore >= (skill.test.questions.length * 4);
+                        container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${skill.name}</h2><div class="book-card"><h3>${t('score')}: ${testScore}/${skill.test.questions.length * 10}</h3><p>${passed ? '🎉 ' + t('certificate') + ' Earned! 🎉' : '❌ ' + t('passingMarks') + ' required (40%)'}</p>${passed ? `<button id="downloadCertBtn" class="nav-tab" style="background:#10b981;color:white;">📥 ${t('download')} ${t('certificate')}</button>` : `<button id="retryTestBtn" class="nav-tab" style="background:#667eea;color:white;">${t('startTest')} Again</button>`}</div>`;
+                        if(passed) document.getElementById('downloadCertBtn').onclick = () => showToast("Certificate downloaded!");
+                        document.getElementById('retryTestBtn')?.addEventListener('click', () => { testStarted = true; testScore = null; testAnswers = []; renderContent(); });
+                    } else {
+                        let currentQ = 0;
+                        function showQuestion() {
+                            const q = skill.test.questions[currentQ];
+                            container.innerHTML = `<button class="back-btn" id="backBtn"><i class="fas fa-arrow-left"></i> ${t('back')}</button><h2>${skill.name} - ${t('skillTest')}</h2><div class="question-card"><h3>Q${currentQ+1}. ${q.text}</h3>${q.options.map((opt, idx) => `<div class="option" onclick="selectAnswer(${idx})">${String.fromCharCode(65+idx)}. ${opt}</div>`).join('')}</div><div style="display:flex;justify-content:space-between;margin-top:20px;"><button id="prevQ" class="nav-tab">${t('previous')}</button><button id="nextQ" class="nav-tab" style="background:#667eea;color:white;">${currentQ === skill.test.questions.length-1 ? t('submit') : t('next')}</button></div>`;
+                            window.selectAnswer = (idx) => { testAnswers[currentQ] = idx; showQuestion(); };
+                            document.getElementById('prevQ').onclick = () => { if(currentQ > 0) { currentQ--; showQuestion(); } };
+                            document.getElementById('nextQ').onclick = () => {
+                                if(testAnswers[currentQ] === undefined) { showToast('Please select an answer'); return; }
+                                if(currentQ === skill.test.questions.length-1) {
+                                    let score = 0;
+                                    skill.test.questions.forEach((q,i) => { if(testAnswers[i] === q.correct) score += 10; });
+                                    testScore = score;
+                                    renderContent();
+                                } else { currentQ++; showQuestion(); }
+                            };
+                        }
+                        showQuestion();
+                    }
+                }
+                document.querySelectorAll('[data-tab]').forEach(btn => { btn.onclick = () => { activeTab = btn.dataset.tab; renderContent(); }; });
+                document.getElementById('backBtn').onclick = () => { selectedSkill = null; renderSkills(container); };
+            }
+            renderContent();
+        }
+        
+        // ==================== BOOKS ====================
+        function renderBooks(container) {
+            const userOrderHistory = orders.filter(o => o.userId === currentUser.id);
+            container.innerHTML = `<h2>${t('books')}</h2><div class="books-grid" id="booksGrid"></div>
+                <h3 style="margin-top:30px;">${t('orderHistory')}</h3>
+                <div id="orderHistory">${userOrderHistory.map(order => `<div class="book-card"><strong>${t('orderId')}:</strong> ${order.orderId}<br><strong>${t('date')}:</strong> ${order.date}<br><strong>Book:</strong> ${order.bookTitle}<br><strong>${t('quantity')}:</strong> ${order.quantity}<br><strong>${t('amount')}:</strong> ₹${order.totalAmount}<br><strong>Status:</strong> ${order.status || 'Processing'}</div>`).join('') || '<p>No orders yet</p>'}</div>
+            `;
+            const grid = document.getElementById('booksGrid');
+            Object.values(booksDatabase).forEach(book => {
+                const card = document.createElement('div'); card.className = 'book-card';
+                card.innerHTML = `<i class="fas fa-book" style="font-size:40px;color:#667eea;"></i><h3>${book.title}</h3><p>${book.author}</p><p>${book.description}</p><p><strong>Price: ₹${book.price}</strong></p><button class="nav-tab" style="background:#10b981;color:white;margin-top:10px;" onclick="placeOrder('${book.id}', '${book.title}', ${book.price})">${t('orderNow')}</button>`;
+                grid.appendChild(card);
+            });
+        }
+        
+        window.placeOrder = (bookId, bookTitle, price) => {
+            let quantity = 1;
+            const modal = document.createElement('div');
+            modal.className = 'modal';
+            modal.style.display = 'flex';
+            modal.innerHTML = `<div class="modal-content"><h2>Order: ${bookTitle}</h2><p><strong>Price:</strong> ₹${price}</p><div style="display:flex;align-items:center;gap:15px;margin:15px 0;"><span>${t('quantity')}:</span><button id="minusQty" style="background:#e2e8f0;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;">-</button><span id="qty">1</span><button id="plusQty" style="background:#e2e8f0;border:none;width:30px;height:30px;border-radius:50%;cursor:pointer;">+</button></div><p><strong>${t('total')}: ₹<span id="total">${price}</span></strong></p><input type="text" id="address" class="search-bar" placeholder="${t('address')}" style="margin:10px 0;"><button id="placeOrderBtn" class="nav-tab" style="background:#10b981;color:white;width:100%;">${t('placeOrder')}</button><button onclick="this.closest('.modal').remove()" class="nav-tab" style="background:#ef4444;color:white;margin-top:10px;width:100%;">${t('cancel')}</button></div>`;
+            document.body.appendChild(modal);
+            document.getElementById('minusQty').onclick = () => { if(quantity > 1) { quantity--; document.getElementById('qty').innerText = quantity; document.getElementById('total').innerText = price * quantity; } };
+            document.getElementById('plusQty').onclick = () => { quantity++; document.getElementById('qty').innerText = quantity; document.getElementById('total').innerText = price * quantity; };
+            document.getElementById('placeOrderBtn').onclick = () => {
+                const address = document.getElementById('address').value;
+                if(!address) { showToast('Please enter delivery address'); return; }
+                const orderId = generateOrderId();
+                const totalAmount = price * quantity;
+                const bill = `CAREER LEARN BILL\n${'='.repeat(50)}\nOrder ID: ${orderId}\nDate: ${new Date().toLocaleString()}\nBook: ${bookTitle}\nQuantity: ${quantity}\nTotal: ₹${totalAmount}\nCustomer: ${currentUser.name}\nUser ID: ${currentUser.id}\nPhone: ${currentUser.phone}\nAddress: ${address}\n${'='.repeat(50)}\nThank you for shopping with Career Learn!`;
+                const blob = new Blob([bill], {type:'text/plain'}); const url = URL.createObjectURL(blob); const a = document.createElement('a'); a.href = url; a.download = `Bill_${orderId}.txt`; a.click(); URL.revokeObjectURL(url);
+                const newOrder = { orderId: orderId, userId: currentUser.id, userName: currentUser.name, userPhone: currentUser.phone, userAddress: address, bookTitle: bookTitle, quantity: quantity, totalAmount: totalAmount, date: new Date().toLocaleString(), status: "Pending" };
+                orders.push(newOrder);
+                localStorage.setItem('userOrders', JSON.stringify(orders));
+                localStorage.setItem('shopkeeperOrders', JSON.stringify(orders));
+                localStorage.setItem('deliveryCenterOrders', JSON.stringify(orders));
+                showToast(`${t('orderPlaced')}! ${t('billGenerated')}. Order ID: ${orderId}`);
+                modal.remove();
+                renderBooks(document.getElementById('contentArea'));
+            };
+        };
+        
+        // ==================== TESTS - CAREER BASED WITH CANCEL OPTION ====================
+        function renderTests(container) {
+            // Get all careers from all categories
+            let allCareers = [];
+            Object.values(careerCategories).forEach(cat => {
+                allCareers = allCareers.concat(cat.careers);
+            });
+            
+            container.innerHTML = `
+                <h2>${t('tests')}</h2>
+                <div class="book-card">
+                    <p>${t('whichCareer')}</p>
+                    <div class="career-select-grid" id="careerSelectGrid"></div>
+                    <button id="cancelTestBtn" class="nav-tab" style="background:#ef4444;color:white;margin-top:20px;">${t('cancel')}</button>
+                </div>
+            `;
+            
+            const grid = document.getElementById('careerSelectGrid');
+            // Show first 20 careers for selection
+            allCareers.slice(0, 20).forEach(career => {
+                const card = document.createElement('div');
+                card.className = 'career-select-card';
+                card.innerHTML = `<i class="fas fa-briefcase" style="font-size:24px;color:#667eea;margin-bottom:10px;"></i><h4>${career}</h4>`;
+                card.onclick = () => startCareerTest(career);
+                grid.appendChild(card);
+            });
+            
+            document.getElementById('cancelTestBtn').onclick = () => {
+                showToast("Test cancelled");
+            };
+        }
+        
+        function startCareerTest(careerName) {
+            // Generate questions based on the selected career
+            const questions = [
+                { textEn: `What is the primary skill required for a ${careerName}?`, textHi: `${careerName} के लिए प्राथमिक कौशल क्या है?`, textKn: `${careerName} ಗೆ ಪ್ರಾಥಮಿಕ ಕೌಶಲ್ಯ ಯಾವುದು?`, options: ["Technical Knowledge", "Communication", "Leadership", "Creativity"], correct: 0 },
+                { textEn: `Which degree is most relevant for ${careerName}?`, textHi: `${careerName} के लिए कौन सी डिग्री सबसे प्रासंगिक है?`, textKn: `${careerName} ಗೆ ಯಾವ ಪದವಿ ಹೆಚ್ಚು ಸಂಬಂಧಿತವಾಗಿದೆ?`, options: ["B.Tech", "MBA", "MBBS", "B.Com"], correct: 0 },
+                { textEn: `What is the average salary range for ${careerName} in India?`, textHi: `भारत में ${careerName} के लिए औसत वेतन सीमा क्या है?`, textKn: `ಭಾರತದಲ್ಲಿ ${careerName} ಗೆ ಸರಾಸರಿ ಸಂಬಳದ ವ್ಯಾಪ್ತಿ ಯಾವುದು?`, options: ["3-6 LPA", "8-15 LPA", "20-40 LPA", "50+ LPA"], correct: 1 },
+                { textEn: `Which company is best for ${careerName}?`, textHi: `${careerName} के लिए कौन सी कंपनी सबसे अच्छी है?`, textKn: `${careerName} ಗೆ ಯಾವ ಕಂಪನಿ ಉತ್ತಮವಾಗಿದೆ?`, options: ["Google", "Microsoft", "Amazon", "All of above"], correct: 3 },
+                { textEn: `What is the future scope of ${careerName}?`, textHi: `${careerName} का भविष्य का दायरा क्या है?`, textKn: `${careerName} ನ ಭವಿಷ್ಯದ ವ್ಯಾಪ್ತಿ ಯಾವುದು?`, options: ["High Demand", "Moderate Demand", "Low Demand", "Declining"], correct: 0 }
+            ];
+            
+            let currentQ = 0;
+            let answers = new Array(questions.length).fill(-1);
+            let score = 0;
+            let testCompleted = false;
+            
+            function showQuestion() {
+                if (testCompleted) {
+                    const finalScore = Math.round(score);
+                    const passed = finalScore >= 40;
+                    const modal = document.createElement('div');
+                    modal.className = 'modal';
+                    modal.style.display = 'flex';
+                    modal.innerHTML = `
+                        <div class="modal-content" style="text-align:center;">
+                            <h2 style="color:#667eea;">${careerName} - ${t('result')}</h2>
+                            <div style="margin:20px 0;">
+                                <div style="font-size:48px;font-weight:bold;color:${passed ? '#10b981' : '#ef4444'};">${finalScore}/100</div>
+                                <div style="font-size:20px;margin-top:10px;">${passed ? '🎉 ' + t('passed') + '! 🎉' : '❌ ' + t('failed')}</div>
+                                <div>${t('yourScore')}: ${finalScore}%</div>
+                            </div>
+                            ${passed ? `<button id="downloadCertBtn" class="nav-tab" style="background:#10b981;color:white;margin-top:10px;">📥 ${t('download')} ${t('certificate')}</button>` : `<p style="color:#ef4444;">${t('passingMarks')}: 40% (40/100)</p>`}
+                            <button id="closeModalBtn" class="nav-tab" style="background:#ef4444;color:white;margin-top:10px;">${t('close')}</button>
+                        </div>
+                    `;
+                    document.body.appendChild(modal);
+                    if(passed) {
+                        document.getElementById('downloadCertBtn').onclick = () => {
+                            const cert = `CAREER LEARN CERTIFICATE\n${'='.repeat(50)}\n\nThis certifies that\n${currentUser.name}\nhas successfully completed\n${careerName} Career Test\nwith score ${finalScore}/100\nDate: ${new Date().toLocaleString()}\n${'='.repeat(50)}`;
+                            const blob = new Blob([cert], {type:'text/plain'});
+                            const url = URL.createObjectURL(blob);
+                            const a = document.createElement('a');
+                            a.href = url;
+                            a.download = `Certificate_${careerName.replace(/\s/g,'_')}.txt`;
+                            a.click();
+                            URL.revokeObjectURL(url);
+                            showToast('Certificate downloaded!');
+                            modal.remove();
+                        };
+                    }
+                    document.getElementById('closeModalBtn').onclick = () => {
+                        modal.remove();
+                        renderTests(document.getElementById('contentArea'));
+                    };
+                    return;
+                }
+                
+                const q = questions[currentQ];
+                const questionText = currentLang === 'en' ? q.textEn : (currentLang === 'hi' ? q.textHi : q.textKn);
+                const progressPercent = (currentQ / questions.length) * 100;
+                const modal = document.createElement('div');
+                modal.className = 'test-modal';
+                modal.innerHTML = `
+                    <div class="test-container">
+                        <div class="test-header">
+                            <h2 style="color:#667eea;">${careerName} Test</h2>
+                            <span style="background:#f1f5f9;padding:8px 16px;border-radius:50px;">${t('question')} ${currentQ+1}/${questions.length}</span>
+                        </div>
+                        <div class="test-progress"><div class="test-progress-fill" style="width: ${progressPercent}%;"></div></div>
+                        <div class="test-question">
+                            <h3 style="margin-bottom:20px;">${questionText}</h3>
+                            ${q.options.map((opt, idx) => `
+                                <div class="test-option ${answers[currentQ] === idx ? 'selected' : ''}" onclick="selectAnswer(${idx})">
+                                    ${String.fromCharCode(65+idx)}. ${opt}
+                                </div>
+                            `).join('')}
+                        </div>
+                        <div style="display:flex;justify-content:space-between;margin-top:20px;">
+                            <button id="prevQ" class="nav-tab" ${currentQ === 0 ? 'disabled' : ''} style="${currentQ === 0 ? 'opacity:0.5;cursor:not-allowed;' : ''}">${t('previous')}</button>
+                            <button id="nextQ" class="nav-tab" style="background:#667eea;color:white;">${currentQ === questions.length-1 ? t('submitTest') : t('next')}</button>
+                            <button id="cancelTest" class="nav-tab" style="background:#ef4444;color:white;">${t('cancel')}</button>
+                        </div>
+                    </div>
+                `;
+                document.body.appendChild(modal);
+                
+                window.selectAnswer = (idx) => { 
+                    answers[currentQ] = idx; 
+                    showQuestion(); 
+                };
+                document.getElementById('prevQ').onclick = () => { 
+                    if(currentQ > 0) { 
+                        currentQ--; 
+                        showQuestion(); 
+                    } 
+                };
+                document.getElementById('nextQ').onclick = () => {
+                    if(answers[currentQ] === -1) { 
+                        showToast('Please select an answer'); 
+                        return; 
+                    }
+                    if(currentQ === questions.length-1) {
+                        score = 0;
+                        questions.forEach((q, i) => { 
+                            if(answers[i] === q.correct) score += (100/questions.length); 
+                        });
+                        testCompleted = true;
+                        modal.remove();
+                        showQuestion();
+                    } else { 
+                        currentQ++; 
+                        showQuestion(); 
+                    }
+                };
+                document.getElementById('cancelTest').onclick = () => {
+                    modal.remove();
+                    showToast("Test cancelled");
+                    renderTests(document.getElementById('contentArea'));
+                };
+            }
+            showQuestion();
+        }
+        
+        // ==================== CAREER PATH ====================
+        function renderCareerPath(container) {
+            let currentQ = 0;
+            let answers = [];
+            let resultShown = false;
+            
+            function showStart() {
+                container.innerHTML = `<h2>${t('careerPath')}</h2><div class="book-card"><p>Answer ${careerQuestions.length} questions to discover your ideal career path!</p><button id="startCareerBtn" class="nav-tab" style="background:#667eea;color:white;">${t('startAssessment')} →</button></div>`;
+                document.getElementById('startCareerBtn').onclick = () => { showQuestion(); };
+            }
+            
+            function showQuestion() {
+                if (currentQ >= careerQuestions.length) {
+                    let tech = 0, medical = 0, business = 0, creative = 0;
+                    answers.forEach(ans => {
+                        if(ans === 0) tech++;
+                        else if(ans === 1) medical++;
+                        else if(ans === 2) business++;
+                        else if(ans === 3) creative++;
+                    });
+                    const max = Math.max(tech, medical, business, creative);
+                    let career = "";
+                    if(max === tech) career = "Technology & AI Careers";
+                    else if(max === medical) career = "Healthcare Careers";
+                    else if(max === business) career = "Business & Finance Careers";
+                    else career = "Creative & Media Careers";
+                    
+                    let level = "Beginner";
+                    const total = tech + medical + business + creative;
+                    if(total > 15) level = "Advanced";
+                    else if(total > 10) level = "Intermediate";
+                    
+                    userProgress[currentUser.id].careerPathCompleted = true;
+                    userProgress[currentUser.id].careerResult = { career: career, score: total, total: careerQuestions.length };
+                    saveData();
+                    resultShown = true;
+                    
+                    container.innerHTML = `<h2>${t('careerPath')}</h2>
+                        <div id="reportCard" class="certificate" style="text-align:center;padding:30px;">
+                            <h1>🎯 ${t('yourResult')}</h1>
+                            <div class="recipient">${currentUser.name}</div>
+                            <p><strong>${t('recommendedCareer')}:</strong> ${career}</p>
+                            <p><strong>${t('yourLevel')}:</strong> ${level}</p>
+                            <p><strong>${t('keySkills')}:</strong> Problem Solving, Critical Thinking, Analytical Skills</p>
+                            <div style="margin-top:20px;">
+                                <button id="downloadPDFBtn" class="nav-tab" style="background:#10b981;color:white;">${t('downloadPDF')}</button>
+                                <button id="downloadImageBtn" class="nav-tab" style="background:#667eea;color:white;margin-left:10px;">${t('downloadImage')}</button>
+                                <button id="restartBtn" class="nav-tab" style="background:#ef4444;color:white;margin-left:10px;">${t('startAssessment')} Again</button>
+                            </div>
+                        </div>`;
+                    
+                    document.getElementById('downloadPDFBtn').onclick = () => downloadReportAsPDF();
+                    document.getElementById('downloadImageBtn').onclick = () => downloadReportAsImage();
+                    document.getElementById('restartBtn').onclick = () => { currentQ = 0; answers = []; resultShown = false; showStart(); };
+                    return;
+                }
+                
+                const q = careerQuestions[currentQ];
+                const progressPercent = (currentQ / careerQuestions.length) * 100;
+                container.innerHTML = `<h2>${t('careerPath')}</h2>
+                    <div class="progress-bar"><div class="progress-fill" style="width: ${progressPercent}%;"></div></div>
+                    <div class="question-box">
+                        <h3>${t('question')} ${currentQ + 1} ${t('of')} ${careerQuestions.length}</h3>
+                        <p style="font-size:18px; margin:20px 0;">${getQuestionText(q)}</p>
+                        <div class="options-grid">
+                            ${q.options.map((opt, idx) => `<button class="option-btn" data-opt="${idx}">${String.fromCharCode(65+idx)}. ${opt}</button>`).join('')}
+                        </div>
+                    </div>`;
+                
+                document.querySelectorAll('.option-btn').forEach(btn => {
+                    btn.onclick = () => {
+                        const selected = parseInt(btn.dataset.opt);
+                        answers.push(selected);
+                        currentQ++;
+                        showQuestion();
+                    };
+                });
+            }
+            showStart();
+        }
+        
+        function downloadReportAsPDF() {
+            const { jsPDF } = window.jspdf;
+            const element = document.getElementById('reportCard');
+            html2canvas(element).then(canvas => {
+                const imgData = canvas.toDataURL('image/png');
+                const pdf = new jsPDF('p', 'mm', 'a4');
+                const imgWidth = 210;
+                const imgHeight = (canvas.height * imgWidth) / canvas.width;
+                pdf.addImage(imgData, 'PNG', 0, 0, imgWidth, imgHeight);
+                pdf.save('Career_Report.pdf');
+                showToast('PDF downloaded!');
+            });
+        }
+        
+        function downloadReportAsImage() {
+            const element = document.getElementById('reportCard');
+            html2canvas(element).then(canvas => {
+                const link = document.createElement('a');
+                link.download = 'Career_Report.png';
+                link.href = canvas.toDataURL();
+                link.click();
+                showToast('Image downloaded!');
+            });
+        }
+        
+        // ==================== ACHIEVEMENTS & PROGRESS ====================
+        function renderAchievements(container) { 
+            const p = userProgress[currentUser.id] || {}; 
+            container.innerHTML = `<h2>${t('achievements')}</h2>${(p.achievements || []).map(a => `<div class="book-card"><i class="fas fa-medal" style="color:#f59e0b;"></i> ${a}</div>`).join('') || `<p>${t('noAchievements')}</p>`}`; 
+        }
+        
+        function renderProgress(container) { 
+            const p = userProgress[currentUser.id] || {}; 
+            container.innerHTML = `<h2>${t('progress')}</h2>
+                <div class="book-card"><strong>📊 ${t('points')}:</strong> ${p.points || 0}</div>
+                <div class="book-card"><strong>⭐ ${t('level')}:</strong> ${p.level || 1}</div>
+                <div class="book-card"><strong>📝 ${t('testsTaken')}:</strong> ${p.testResults?.length || 0}</div>
+                <div class="book-card"><strong>🏆 ${t('achievementsCount')}:</strong> ${p.achievements?.length || 0}</div>
+                <div class="book-card"><strong>🎓 ${t('careerPathStatus')}:</strong> ${p.careerPathCompleted ? '✅ ' + t('completed') : '❌ ' + t('notStarted')}</div>`; 
+        }
+        
+        function showSettings() {
+            const modal = document.createElement('div'); modal.className = 'modal'; modal.style.display = 'flex';
+            modal.innerHTML = `<div class="modal-content"><h2 style="margin-bottom:20px;text-align:center;">⚙️ ${t('settings')}</h2><p><strong>📞 ${t('customerSupport')}:</strong> 9448749572</p><p><strong>📧 Email:</strong> support@careerlearn.com</p><div style="margin:15px 0;"><strong>🌐 ${t('language')}:</strong></div><div style="display:flex;gap:10px;"><button onclick="changeLanguage('en')" class="nav-tab">English</button><button onclick="changeLanguage('hi')" class="nav-tab">हिन्दी</button><button onclick="changeLanguage('kn')" class="nav-tab">ಕನ್ನಡ</button></div><button onclick="this.closest('.modal').remove()" class="nav-tab" style="background:#ef4444;color:white;margin-top:20px;">${t('close')}</button></div>`;
+            document.body.appendChild(modal);
+        }
+        
+        function changeLanguage(lang) { currentLang = lang; localStorage.setItem('language', lang); document.querySelector('.modal')?.remove(); showToast(`Language changed to ${lang === 'en' ? 'English' : lang === 'hi' ? 'हिन्दी' : 'ಕನ್ನಡ'}`); renderDashboard(); }
+        
+        loadData();
+        if (currentUser) renderDashboard();
+        else renderAuth();
+    </script>
+</body>
+</html>
